@@ -1,0 +1,3007 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="material-you">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tabungan Target</title>
+  <style>
+    /* ==========================================================================
+       1. BASE RESET, IOS SPRING VARIABLES & SHELL
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --ios-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ios-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+      --speed: 0.38s;
+
+      /* Default Tokens: Material You Dark */
+      --bg-page: #121316;
+      --bg-appbar: #121316;
+      --bg-card: #1e2025;
+      --bg-card-elevated: #282b32;
+      --text-primary: #e4e6eb;
+      --text-secondary: #9ba1ae;
+      --accent-primary: #b4c2f0;
+      --accent-fab-bg: #a8b5e6;
+      --accent-fab-text: #111936;
+      --border-subtle: rgba(255, 255, 255, 0.11);
+      --ring-track: #343842;
+      --ring-fill: #b4c2f0;
+      --radius-card: 22px;
+      --radius-media: 16px;
+      --radius-fab: 18px;
+    }
+
+    html, body {
+      min-height: 100%;
+      overscroll-behavior: none;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color var(--speed) var(--ios-spring), color var(--speed) var(--ios-spring);
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+      border: none;
+      background: none;
+    }
+
+    button {
+      cursor: pointer;
+      transition: transform 0.22s var(--ios-spring), background-color 0.22s ease, opacity 0.22s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .truncate {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      max-width: 540px;
+      margin: 0 auto;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 120;
+    }
+
+    /* ==========================================================================
+       2. THEME 1: MATERIAL YOU (DEFAULT DARK WITH #A8B5E6 / #B4C2F0 ACCENT)
+       ========================================================================== */
+    [data-theme="material-you"] {
+      --bg-page: #121316;
+      --bg-appbar: #121316;
+      --bg-card: #1e2025;
+      --bg-card-elevated: #282b32;
+      --text-primary: #e4e6eb;
+      --text-secondary: #9ba1ae;
+      --accent-primary: #b4c2f0;
+      --accent-fab-bg: #a8b5e6;
+      --accent-fab-text: #111936;
+      --border-subtle: rgba(255, 255, 255, 0.11);
+      --ring-track: #343842;
+      --ring-fill: #b4c2f0;
+      --radius-card: 22px;
+      --radius-media: 16px;
+      --radius-fab: 18px;
+    }
+
+    /* ==========================================================================
+       3. THEME 2: LIQUID GLASS (TRANSLUCENT BLUR & MOVING AMBIENT GRADIENT)
+       ========================================================================== */
+    [data-theme="liquid-glass"] {
+      --bg-page: #0b1120;
+      --bg-appbar: rgba(15, 23, 42, 0.65);
+      --bg-card: rgba(255, 255, 255, 0.08);
+      --bg-card-elevated: rgba(30, 41, 59, 0.88);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --accent-primary: #7dd3fc;
+      --accent-fab-bg: linear-gradient(135deg, #38bdf8, #a8b5e6);
+      --accent-fab-text: #081226;
+      --border-subtle: rgba(255, 255, 255, 0.2);
+      --ring-track: rgba(255, 255, 255, 0.16);
+      --ring-fill: #7dd3fc;
+      --radius-card: 24px;
+      --radius-media: 18px;
+      --radius-fab: 999px;
+    }
+
+    .liquid-bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0;
+      overflow: hidden;
+      background: linear-gradient(125deg, rgba(14, 165, 233, 0.14), rgba(168, 181, 230, 0.14), rgba(13, 148, 136, 0.14));
+      background-size: 220% 220%;
+      animation: shiftGlassBg 14s ease infinite;
+      transition: opacity 0.45s ease;
+    }
+
+    [data-theme="liquid-glass"] .liquid-bg-layer {
+      opacity: 1;
+    }
+
+    @keyframes shiftGlassBg {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .liquid-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.45;
+      animation: floatOrb 16s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 280px;
+      height: 280px;
+      background: #0284c7;
+      top: -60px;
+      left: -60px;
+    }
+
+    .orb-2 {
+      width: 300px;
+      height: 300px;
+      background: #818cf8;
+      bottom: 8%;
+      right: -80px;
+      animation-delay: -5s;
+    }
+
+    .orb-3 {
+      width: 220px;
+      height: 220px;
+      background: #0d9488;
+      top: 42%;
+      left: 22%;
+      animation-delay: -9s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(26px, -32px) scale(1.12); }
+    }
+
+    [data-theme="liquid-glass"] .top-header,
+    [data-theme="liquid-glass"] .goal-card,
+    [data-theme="liquid-glass"] .sort-chip,
+    [data-theme="liquid-glass"] .popover-menu,
+    [data-theme="liquid-glass"] .modal-sheet,
+    [data-theme="liquid-glass"] .empty-icon-circle,
+    [data-theme="liquid-glass"] .detail-card,
+    [data-theme="liquid-glass"] .detail-topbar {
+      backdrop-filter: blur(22px) saturate(155%);
+      -webkit-backdrop-filter: blur(22px) saturate(155%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 12px 32px rgba(2, 6, 23, 0.45);
+    }
+
+    [data-theme="liquid-glass"] .detail-screen {
+      background: #0b1120;
+    }
+
+    /* ==========================================================================
+       4. THEME 3: NEUMORPHISM (SOFT TACTILE EXTRUDED & INSET SURFACES)
+       ========================================================================== */
+    [data-theme="neumorphism"] {
+      --bg-page: #e4e9f0;
+      --bg-appbar: #e4e9f0;
+      --bg-card: #e4e9f0;
+      --bg-card-elevated: #eaf0f7;
+      --text-primary: #1e293b;
+      --text-secondary: #526077;
+      --accent-primary: #3b5bdb;
+      --accent-fab-bg: #e4e9f0;
+      --accent-fab-text: #2c47b8;
+      --border-subtle: rgba(148, 163, 184, 0.28);
+      --ring-track: #cfd7e3;
+      --ring-fill: #3b5bdb;
+      --radius-card: 24px;
+      --radius-media: 18px;
+      --radius-fab: 20px;
+    }
+
+    [data-theme="neumorphism"] .goal-card,
+    [data-theme="neumorphism"] .fab-btn,
+    [data-theme="neumorphism"] .sort-chip,
+    [data-theme="neumorphism"] .popover-menu,
+    [data-theme="neumorphism"] .modal-sheet,
+    [data-theme="neumorphism"] .empty-icon-circle,
+    [data-theme="neumorphism"] .detail-card,
+    [data-theme="neumorphism"] .detail-fab {
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 8px 8px 18px #c4ccd7, -8px -8px 18px #ffffff;
+    }
+
+    [data-theme="neumorphism"] .card-media-box,
+    [data-theme="neumorphism"] .detail-box,
+    [data-theme="neumorphism"] .field-input,
+    [data-theme="neumorphism"] .tx-item,
+    [data-theme="neumorphism"] .detail-media-box,
+    [data-theme="neumorphism"] .reminder-bell-circle,
+    [data-theme="neumorphism"] .thumb-preview {
+      border: none;
+      box-shadow: inset 4px 4px 9px #c7cfd9, inset -4px -4px 9px #ffffff;
+    }
+
+    [data-theme="neumorphism"] .fab-btn:active,
+    [data-theme="neumorphism"] .sort-chip:active,
+    [data-theme="neumorphism"] .detail-fab:active {
+      box-shadow: inset 4px 4px 8px #c4ccd7, inset -4px -4px 8px #ffffff;
+    }
+
+    /* ==========================================================================
+       5. THEME 4: MANGA COMIC (HIGH-CONTRAST INK & CLEAN PAPER)
+       ========================================================================== */
+    [data-theme="manga"] {
+      --bg-page: #fffdf7;
+      --bg-appbar: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-elevated: #fffbeb;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --accent-primary: #000000;
+      --accent-fab-bg: #facc15;
+      --accent-fab-text: #000000;
+      --border-subtle: #000000;
+      --ring-track: #e2e8f0;
+      --ring-fill: #ef4444;
+      --radius-card: 12px;
+      --radius-media: 8px;
+      --radius-fab: 12px;
+    }
+
+    [data-theme="manga"] body {
+      background-color: #fffdf7;
+      background-image: radial-gradient(rgba(0, 0, 0, 0.065) 1.2px, transparent 1.2px);
+      background-size: 14px 14px;
+    }
+
+    [data-theme="manga"] .top-header {
+      border-bottom: 2.5px solid #000000;
+    }
+
+    [data-theme="manga"] .app-title {
+      font-weight: 800;
+      color: #000000;
+    }
+
+    [data-theme="manga"] .tab-btn {
+      font-weight: 700;
+      color: #475569;
+    }
+
+    [data-theme="manga"] .tab-btn.active {
+      color: #000000;
+      font-weight: 800;
+    }
+
+    [data-theme="manga"] .tab-underline::after {
+      height: 4px;
+      background: #000000;
+    }
+
+    [data-theme="manga"] .card-title {
+      font-weight: 800;
+      color: #000000;
+      background: #fef08a;
+      border: 2px solid #000000;
+      border-radius: 8px;
+      padding: 6px 12px;
+    }
+
+    [data-theme="manga"] .card-media-box {
+      border: 2.5px solid #000000;
+      background: #fffbeb;
+    }
+
+    [data-theme="manga"] .card-price-target,
+    [data-theme="manga"] .ring-label {
+      font-weight: 800;
+      color: #000000;
+    }
+
+    [data-theme="manga"] .card-divider {
+      height: 2px;
+      background: #000000;
+      opacity: 1;
+    }
+
+    [data-theme="manga"] .card-footer-est {
+      font-weight: 700;
+      color: #0f172a;
+      background: #fffbeb;
+      border-radius: 6px;
+      margin-top: 10px;
+      padding: 8px 10px;
+      border: 2px solid #000000;
+    }
+
+    [data-theme="manga"] .goal-card,
+    [data-theme="manga"] .sort-chip,
+    [data-theme="manga"] .fab-btn,
+    [data-theme="manga"] .popover-menu,
+    [data-theme="manga"] .modal-sheet,
+    [data-theme="manga"] .empty-icon-circle,
+    [data-theme="manga"] .toast-pill,
+    [data-theme="manga"] .detail-card,
+    [data-theme="manga"] .detail-fab {
+      background: #ffffff;
+      border: 2.5px solid #000000 !important;
+      box-shadow: 4px 4px 0px #000000 !important;
+    }
+
+    [data-theme="manga"] .detail-screen {
+      background-color: #fffdf7;
+      background-image: radial-gradient(rgba(0, 0, 0, 0.065) 1.2px, transparent 1.2px);
+      background-size: 14px 14px;
+    }
+
+    [data-theme="manga"] .detail-topbar {
+      border-bottom: 2.5px solid #000000;
+    }
+
+    [data-theme="manga"] .detail-heading {
+      font-weight: 800;
+      color: #000000;
+      background: #fef08a;
+      border: 2px solid #000000;
+      border-radius: 8px;
+      padding: 6px 12px;
+      display: inline-block;
+    }
+
+    [data-theme="manga"] .detail-media-box {
+      border: 2.5px solid #000000;
+      background: #fffbeb;
+    }
+
+    [data-theme="manga"] .detail-fab,
+    [data-theme="manga"] .fab-btn {
+      background: #facc15;
+      color: #000000;
+      font-weight: 800;
+    }
+
+    [data-theme="manga"] .popover-item.active {
+      background: #fef08a;
+      color: #000000;
+      font-weight: 800;
+      border: 1.5px solid #000000;
+    }
+
+    [data-theme="manga"] .detail-box,
+    [data-theme="manga"] .tx-item {
+      background: #fffbeb;
+      border: 2px solid #000000 !important;
+    }
+
+    [data-theme="manga"] .field-input,
+    [data-theme="manga"] .btn-secondary {
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 600;
+      border: 2px solid #000000 !important;
+    }
+
+    [data-theme="manga"] .btn-primary {
+      border: 2px solid #000000 !important;
+      box-shadow: 3px 3px 0px #000000;
+      font-weight: 800;
+    }
+
+    /* ==========================================================================
+       6. TOP APP BAR, TABS, SORT CHIPS & REFERENCE CARDS
+       ========================================================================== */
+    .top-header {
+      position: relative;
+      flex: 0 0 auto;
+      z-index: 35;
+      background: var(--bg-appbar);
+      transition: background var(--speed) var(--ios-spring);
+    }
+
+    .appbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 14px 10px 20px;
+    }
+
+    .app-title {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+      color: var(--text-primary);
+    }
+
+    .more-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+    }
+
+    .more-btn:hover {
+      background: rgba(128, 128, 128, 0.14);
+    }
+
+    /* Three-Dots Popover Menu */
+    .popover-menu {
+      position: absolute;
+      top: 56px;
+      right: 16px;
+      width: 248px;
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 8px;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+      z-index: 60;
+      transform-origin: top right;
+      opacity: 0;
+      transform: scale(0.88) translateY(-8px);
+      visibility: hidden;
+      pointer-events: none;
+      transition:
+        opacity 0.26s var(--ios-spring),
+        transform 0.34s var(--ios-spring),
+        visibility 0.26s;
+    }
+
+    .popover-menu.open {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .popover-section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-secondary);
+      padding: 8px 12px 4px;
+    }
+
+    .popover-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      text-align: left;
+    }
+
+    .popover-item:hover {
+      background: rgba(128, 128, 128, 0.14);
+    }
+
+    .popover-item.active {
+      background: rgba(168, 181, 230, 0.18);
+      color: var(--accent-primary);
+      font-weight: 700;
+    }
+
+    .popover-item.danger {
+      color: #f87171;
+    }
+
+    [data-theme="manga"] .popover-item.danger,
+    [data-theme="neumorphism"] .popover-item.danger {
+      color: #dc2626;
+    }
+
+    .popover-divider {
+      height: 1px;
+      background: var(--border-subtle);
+      margin: 6px 8px;
+      opacity: 0.65;
+    }
+
+    /* Full-Width Tabs ("Berlangsung" & "Tercapai") */
+    .tabs-bar {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .tab-btn {
+      padding: 13px 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      transition: color 0.2s ease, transform 0.22s var(--ios-spring), background-color 0.22s ease, opacity 0.22s ease;
+    }
+
+    .tab-btn.active {
+      color: var(--accent-primary);
+    }
+
+    .tab-underline {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 50%;
+      height: 3px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      transform: translateX(calc(var(--tab-progress, 0) * 100%));
+      transition: transform 0.42s var(--ios-spring);
+    }
+
+    .tabs-bar.is-dragging .tab-underline {
+      transition: none;
+    }
+
+    .tab-underline::after {
+      content: "";
+      width: 68px;
+      height: 3px;
+      border-radius: 3px 3px 0 0;
+      background: var(--accent-primary);
+    }
+
+    /* Sort & Filter Chips Row */
+    .sort-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px 6px;
+      flex-wrap: wrap;
+    }
+
+    .sort-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .sort-chip:hover {
+      background: rgba(128, 128, 128, 0.1);
+    }
+
+    .sort-chip svg {
+      color: var(--accent-primary);
+      flex-shrink: 0;
+    }
+
+    /* Swipe Pager (geser kiri/kanan antara "Berlangsung" & "Tercapai") */
+    .pager {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .pager-track {
+      display: flex;
+      width: 200%;
+      height: 100%;
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.42s var(--ios-spring);
+      will-change: transform;
+    }
+
+    .pager.is-dragging .pager-track {
+      transition: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .pager-page {
+      flex: 0 0 50%;
+      width: 50%;
+      height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      padding-bottom: 108px;
+    }
+
+    .pager-page img {
+      -webkit-user-drag: none;
+      user-select: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pager-track, .tab-underline {
+        transition-duration: 0.01s;
+      }
+    }
+
+    /* Goals List & Reference Card */
+    .goals-list {
+      padding: 10px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .goal-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-card);
+      padding: 18px 16px 14px;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      animation: iosCardEnter 0.42s var(--ios-spring) both;
+      transition:
+        transform 0.34s var(--ios-spring),
+        background var(--speed) var(--ios-spring),
+        box-shadow 0.34s var(--ios-spring);
+    }
+
+    .goal-card:active {
+      transform: scale(0.975);
+      transition-duration: 0.12s;
+    }
+
+    @keyframes iosCardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .card-title {
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-media-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 310px;
+      border-radius: var(--radius-media);
+      overflow: hidden;
+      background: rgba(128, 128, 128, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .card-media-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-media-emoji {
+      font-size: 76px;
+      user-select: none;
+    }
+
+    .card-quick-action {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 26px;
+      border-radius: 7px;
+      background: rgba(22, 163, 74, 0.92);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      z-index: 3;
+    }
+
+    .card-info-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+    }
+
+    .card-price-target {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.2px;
+    }
+
+    .card-price-plan {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    /* Circular SVG Progress Ring */
+    .ring-wrapper {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-svg {
+      width: 56px;
+      height: 56px;
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: var(--ring-track);
+      stroke-width: 4.5;
+    }
+
+    .ring-fg {
+      fill: none;
+      stroke: var(--ring-fill);
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.65s var(--ios-spring);
+    }
+
+    .ring-label {
+      position: absolute;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .card-divider {
+      height: 1px;
+      background: var(--border-subtle);
+      opacity: 0.65;
+    }
+
+    .card-footer-est {
+      padding-top: 11px;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* Empty State (Kondisi Awal Kosong) */
+    .empty-state {
+      padding: 64px 24px 32px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: iosCardEnter 0.42s var(--ios-spring) both;
+    }
+
+    .empty-icon-circle {
+      width: 84px;
+      height: 84px;
+      border-radius: 26px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-primary);
+      margin-bottom: 18px;
+    }
+
+    .empty-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .empty-subtitle {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      max-width: 300px;
+    }
+
+    /* Floating Action Button ("+ Tambah Celengan") */
+    .fab-dock {
+      position: fixed;
+      bottom: 22px;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .fab-container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 0 18px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .fab-btn {
+      pointer-events: auto;
+      background: var(--accent-fab-bg);
+      color: var(--accent-fab-text);
+      border-radius: var(--radius-fab);
+      padding: 15px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
+    }
+
+    /* ==========================================================================
+       7. IOS SPRING BOTTOM SHEET MODALS & CONTROLS
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0);
+      backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: blur(0px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition:
+        opacity 0.32s var(--ios-sheet),
+        background 0.32s var(--ios-sheet),
+        backdrop-filter 0.32s var(--ios-sheet),
+        visibility 0.32s;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      background: rgba(0, 0, 0, 0.64);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    @media (min-width: 560px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 500px;
+      max-height: 92vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-top: 1px solid var(--border-subtle);
+      border-radius: 28px 28px 0 0;
+      padding: 10px 20px 26px;
+      transform: translateY(100%);
+      transition: transform 0.44s var(--ios-sheet), opacity 0.3s var(--ios-sheet);
+    }
+
+    .modal-backdrop.open .modal-sheet {
+      transform: translateY(0);
+    }
+
+    @media (min-width: 560px) {
+      .modal-sheet {
+        border-radius: 26px;
+        border: 1px solid var(--border-subtle);
+        transform: translateY(20px) scale(0.96);
+      }
+      .modal-backdrop.open .modal-sheet {
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .ios-grabber {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(145, 152, 168, 0.45);
+      margin: 0 auto 14px;
+    }
+
+    .flex-between { display: flex; align-items: center; justify-content: space-between; }
+    .flex-center { display: flex; align-items: center; justify-content: center; }
+    .gap-2 { gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    .btn-primary {
+      background: var(--accent-fab-bg);
+      color: var(--accent-fab-text);
+      border-radius: 14px;
+      font-weight: 700;
+    }
+
+    .btn-secondary {
+      background: var(--bg-page);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    .thumb-preview {
+      width: 76px;
+      height: 76px;
+      border-radius: 16px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .emoji-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .emoji-chip {
+      width: 36px;
+      height: 36px;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .detail-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    /* ==========================================================================
+       8. FULL-SCREEN DETAIL VIEW (IOS PUSH TRANSITION)
+       ========================================================================== */
+    .detail-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 42;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      transform: translateX(100%);
+      visibility: hidden;
+      pointer-events: none;
+      transition:
+        transform 0.44s var(--ios-spring),
+        visibility 0.44s,
+        background-color var(--speed) var(--ios-spring);
+    }
+
+    .detail-screen.open {
+      transform: translateX(0);
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .detail-shell {
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-bottom: 108px;
+    }
+
+    .detail-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg-appbar);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 10px 10px 8px;
+      transition: background var(--speed) var(--ios-spring);
+    }
+
+    .icon-nav-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+    }
+
+    .icon-nav-btn:hover {
+      background: rgba(128, 128, 128, 0.14);
+    }
+
+    .detail-body {
+      padding: 6px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .detail-heading {
+      font-size: 21px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .detail-media-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 330px;
+      border-radius: var(--radius-media);
+      overflow: hidden;
+      background: var(--bg-card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .detail-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-card);
+      padding: 18px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      transition: background var(--speed) var(--ios-spring);
+    }
+
+    .detail-meta-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 14px;
+    }
+
+    .detail-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+    }
+
+    .detail-meta-key {
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .detail-meta-val {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* Reminder Card */
+    .reminder-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px;
+    }
+
+    .reminder-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .reminder-bell-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      background: rgba(128, 128, 128, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      transition: color 0.25s ease, background 0.25s ease;
+    }
+
+    .reminder-card.active .reminder-bell-circle {
+      color: var(--accent-primary);
+      background: rgba(180, 194, 240, 0.16);
+    }
+
+    .reminder-time-text {
+      font-size: 23px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.15;
+      transition: color 0.25s ease;
+    }
+
+    .reminder-card.active .reminder-time-text {
+      color: var(--text-primary);
+    }
+
+    .reminder-day-text {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Toggle Switch */
+    .ios-switch {
+      position: relative;
+      width: 52px;
+      height: 32px;
+      border-radius: 999px;
+      background: rgba(128, 128, 128, 0.22);
+      border: 2px solid var(--text-secondary);
+      flex-shrink: 0;
+      transition: background 0.28s var(--ios-spring), border-color 0.28s var(--ios-spring);
+    }
+
+    .ios-switch-thumb {
+      position: absolute;
+      top: 50%;
+      left: 5px;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--text-secondary);
+      transform: translateY(-50%);
+      transition:
+        transform 0.32s var(--ios-spring),
+        width 0.22s var(--ios-spring),
+        height 0.22s var(--ios-spring),
+        background 0.25s ease;
+    }
+
+    .ios-switch.on {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+    }
+
+    .ios-switch.on .ios-switch-thumb {
+      width: 22px;
+      height: 22px;
+      background: var(--accent-fab-text);
+      transform: translate(20px, -50%);
+    }
+
+    /* Split Summary Card (Terkumpul vs Kekurangan) & History */
+    .split-stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1px 1fr;
+      align-items: center;
+      padding-bottom: 16px;
+    }
+
+    .split-stat-col {
+      text-align: center;
+      padding: 2px 8px;
+    }
+
+    .split-stat-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .split-stat-val-green {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #4ade80;
+    }
+
+    .split-stat-val-red {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #f87171;
+    }
+
+    [data-theme="manga"] .split-stat-val-green,
+    [data-theme="neumorphism"] .split-stat-val-green { color: #15803d; }
+
+    [data-theme="manga"] .split-stat-val-red,
+    [data-theme="neumorphism"] .split-stat-val-red { color: #dc2626; }
+
+    .split-v-divider {
+      width: 1px;
+      height: 36px;
+      background: var(--border-subtle);
+    }
+
+    .detail-tx-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .detail-tx-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 15px 2px;
+      border-bottom: 1px solid var(--border-subtle);
+      cursor: pointer;
+    }
+
+    .detail-tx-row:last-child {
+      border-bottom: none;
+      padding-bottom: 4px;
+    }
+
+    .detail-tx-date {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .detail-tx-note {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .detail-tx-amount-in {
+      font-size: 14px;
+      font-weight: 700;
+      color: #4ade80;
+      white-space: nowrap;
+    }
+
+    .detail-tx-amount-out {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f87171;
+      white-space: nowrap;
+    }
+
+    [data-theme="manga"] .detail-tx-amount-in,
+    [data-theme="neumorphism"] .detail-tx-amount-in { color: #15803d; }
+
+    [data-theme="manga"] .detail-tx-amount-out,
+    [data-theme="neumorphism"] .detail-tx-amount-out { color: #dc2626; }
+
+    .detail-fab {
+      pointer-events: auto;
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--accent-fab-bg);
+      color: var(--accent-fab-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+    }
+
+    .tx-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tx-mode-btn {
+      padding: 10px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      background: var(--bg-page);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .tx-mode-btn.active-in {
+      background: rgba(74, 222, 128, 0.16);
+      color: #4ade80;
+      border-color: #4ade80;
+    }
+
+    .tx-mode-btn.active-out {
+      background: rgba(248, 113, 113, 0.16);
+      color: #f87171;
+      border-color: #f87171;
+    }
+
+    [data-theme="manga"] .tx-mode-btn.active-in {
+      background: #dcfce7;
+      color: #15803d;
+      border: 2px solid #000000;
+    }
+
+    [data-theme="manga"] .tx-mode-btn.active-out {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 2px solid #000000;
+    }
+
+    /* Custom Confirm Dialog & Toast Pill */
+    .confirm-backdrop {
+      z-index: 80;
+    }
+
+    .confirm-sheet {
+      max-width: 380px !important;
+      border-radius: 26px !important;
+      padding: 22px !important;
+      text-align: center;
+    }
+
+    .toast-pill {
+      position: fixed;
+      bottom: 86px;
+      left: 50%;
+      z-index: 100;
+      max-width: 90%;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: var(--bg-card-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+      transform: translate(-50%, 16px) scale(0.94);
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        opacity 0.28s var(--ios-spring),
+        transform 0.36s var(--ios-spring);
+    }
+
+    .toast-pill.show {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Background Orbs & Moving Gradient for Liquid Glass Theme -->
+  <div class="liquid-bg-layer" aria-hidden="true">
+    <div class="liquid-orb orb-1"></div>
+    <div class="liquid-orb orb-2"></div>
+    <div class="liquid-orb orb-3"></div>
+  </div>
+
+  <!-- Native Canvas Confetti Overlay (100% Goal Celebration) -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Toast Notification Pill -->
+  <div id="toastPill" class="toast-pill" role="status" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       MAIN SCREEN (DAFTAR CELENGAN)
+       ======================================================================== -->
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="appbar-row">
+        <h1 class="app-title">Tabungan Target</h1>
+        <button type="button" id="moreMenuBtn" class="more-btn" aria-label="Menu Opsi dan Tema" onclick="toggleMoreMenu(event)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="5" r="2"/>
+            <circle cx="12" cy="12" r="2"/>
+            <circle cx="12" cy="19" r="2"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Three-Dots Popover Menu (4 Themes + Reset All Data) -->
+      <div id="morePopover" class="popover-menu" role="menu">
+        <div class="popover-section-label">Gaya Tampilan UI</div>
+
+        <button type="button" class="popover-item active" data-theme-item="material-you" onclick="applyTheme('material-you')">
+          <span>🎨 Material You</span>
+          <span class="theme-check">✓</span>
+        </button>
+
+        <button type="button" class="popover-item" data-theme-item="liquid-glass" onclick="applyTheme('liquid-glass')">
+          <span>💧 Liquid Glass</span>
+          <span class="theme-check"></span>
+        </button>
+
+        <button type="button" class="popover-item" data-theme-item="neumorphism" onclick="applyTheme('neumorphism')">
+          <span>🔘 Neumorphism</span>
+          <span class="theme-check"></span>
+        </button>
+
+        <button type="button" class="popover-item" data-theme-item="manga" onclick="applyTheme('manga')">
+          <span>💥 Manga Comic</span>
+          <span class="theme-check"></span>
+        </button>
+
+        <div class="popover-divider"></div>
+        <div class="popover-section-label">Data</div>
+
+        <button type="button" class="popover-item danger" onclick="confirmResetAllData()">
+          <span>🗑️ Reset Semua Data</span>
+          <span></span>
+        </button>
+      </div>
+
+      <!-- Tabs: Berlangsung & Tercapai -->
+      <div id="tabsBar" class="tabs-bar" role="tablist">
+        <button type="button" id="tabBtnActive" class="tab-btn active" role="tab" aria-selected="true" onclick="setActiveTab('active')">
+          <span>Berlangsung</span>
+        </button>
+        <button type="button" id="tabBtnCompleted" class="tab-btn" role="tab" aria-selected="false" onclick="setActiveTab('completed')">
+          <span>Tercapai</span>
+        </button>
+        <div class="tab-underline" aria-hidden="true"></div>
+      </div>
+    </header>
+
+    <!-- Pager: dua halaman bersebelahan, digeser dengan jari -->
+    <div id="pager" class="pager">
+      <div id="pagerTrack" class="pager-track">
+      <section id="pageActive" class="pager-page" role="tabpanel" aria-labelledby="tabBtnActive">
+        <div class="sort-bar">
+          <button type="button" class="sort-chip" onclick="cycleSortBy()" title="Ubah kriteria urutan">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="6" y1="12" x2="18" y2="12"/>
+              <line x1="9" y1="18" x2="15" y2="18"/>
+            </svg>
+            <span class="sort-by-label">Nama Tabungan</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M7 10l5 5 5-5z"/>
+            </svg>
+          </button>
+
+          <button type="button" class="sort-chip" onclick="toggleSortDir()" title="Ubah arah urutan">
+            <svg class="sort-dir-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="17 11 12 6 7 11"/>
+              <polyline points="17 18 12 13 7 18"/>
+            </svg>
+            <span class="sort-dir-label">Meningkat</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M7 10l5 5 5-5z"/>
+            </svg>
+          </button>
+        </div>
+
+        <div id="goalsListActive" class="goals-list"></div>
+
+        <section id="emptyActive" class="empty-state hidden">
+        <div class="empty-icon-circle">
+          <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/>
+            <path d="M2 9v1c0 1.1.9 2 2 2h1"/>
+            <circle cx="16" cy="11" r="1"/>
+          </svg>
+        </div>
+          <h2 class="empty-title">Belum Ada Celengan</h2>
+          <p class="empty-subtitle">
+            Target tabunganmu masih kosong. Tekan tombol <strong>+ Tambah Celengan</strong> di pojok kanan bawah untuk mulai menabung.
+          </p>
+        </section>
+      </section>
+
+      <section id="pageCompleted" class="pager-page" role="tabpanel" aria-labelledby="tabBtnCompleted">
+        <div class="sort-bar">
+          <button type="button" class="sort-chip" onclick="cycleSortBy()" title="Ubah kriteria urutan">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="6" y1="12" x2="18" y2="12"/>
+              <line x1="9" y1="18" x2="15" y2="18"/>
+            </svg>
+            <span class="sort-by-label">Nama Tabungan</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M7 10l5 5 5-5z"/>
+            </svg>
+          </button>
+
+          <button type="button" class="sort-chip" onclick="toggleSortDir()" title="Ubah arah urutan">
+            <svg class="sort-dir-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="17 11 12 6 7 11"/>
+              <polyline points="17 18 12 13 7 18"/>
+            </svg>
+            <span class="sort-dir-label">Meningkat</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M7 10l5 5 5-5z"/>
+            </svg>
+          </button>
+        </div>
+
+        <div id="goalsListCompleted" class="goals-list"></div>
+
+        <section id="emptyCompleted" class="empty-state hidden">
+        <div class="empty-icon-circle">
+          <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/>
+            <path d="M2 9v1c0 1.1.9 2 2 2h1"/>
+            <circle cx="16" cy="11" r="1"/>
+          </svg>
+        </div>
+          <h2 class="empty-title">Belum Ada Target Tercapai</h2>
+          <p class="empty-subtitle">
+            Target tabungan yang sudah mencapai 100% akan otomatis muncul di sini.
+          </p>
+        </section>
+      </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Action Button ("+ Tambah Celengan") -->
+  <div class="fab-dock">
+    <div class="fab-container">
+      <button type="button" class="fab-btn" onclick="openGoalFormModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        <span>Tambah Celengan</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL A: TAMBAH / EDIT CELENGAN
+       ======================================================================== -->
+  <div id="goalFormModal" class="modal-backdrop" onclick="handleBackdropClose(event, 'goalFormModal')">
+    <div class="modal-sheet">
+      <div class="ios-grabber"></div>
+      <div class="flex-between" style="margin-bottom: 14px;">
+        <h2 id="formModalTitle" style="font-size: 18px; font-weight: 700;">Tambah Celengan</h2>
+        <button type="button" class="btn-secondary" style="padding: 6px 11px; font-size: 13px;" onclick="closeModal('goalFormModal')">✕</button>
+      </div>
+
+      <form id="goalForm" onsubmit="submitGoalForm(event)">
+        <input type="hidden" id="editGoalId" />
+
+        <div class="form-group">
+          <label class="form-label" for="inputGoalName">Nama Barang / Target</label>
+          <input type="text" id="inputGoalName" class="field-input" required placeholder="Misal: Lensa HP Apexel / Laptop" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Foto Barang atau Ikon</label>
+          <div class="flex-between" style="gap: 12px; align-items: flex-start;">
+            <div id="formVisualPreview" class="thumb-preview">🎯</div>
+            <div style="flex: 1;">
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <label class="btn-secondary" style="padding: 8px 12px; font-size: 12px; cursor: pointer;">
+                  📷 Pilih Foto
+                  <input type="file" id="goalPhotoInput" accept="image/*" class="hidden" onchange="handlePhotoSelected(event)" />
+                </label>
+                <button type="button" id="clearPhotoBtn" class="btn-secondary hidden" style="padding: 8px 10px; font-size: 12px; color: #fb7185;" onclick="clearUploadedPhoto()">
+                  Hapus Foto
+                </button>
+              </div>
+              <div class="emoji-row">
+                <button type="button" class="emoji-chip btn-secondary" onclick="selectQuickEmoji('🎯')">🎯</button>
+                <button type="button" class="emoji-chip btn-secondary" onclick="selectQuickEmoji('📱')">📱</button>
+                <button type="button" class="emoji-chip btn-secondary" onclick="selectQuickEmoji('💻')">💻</button>
+                <button type="button" class="emoji-chip btn-secondary" onclick="selectQuickEmoji('📷')">📷</button>
+                <button type="button" class="emoji-chip btn-secondary" onclick="selectQuickEmoji('🛵')">🛵</button>
+                <button type="button" class="emoji-chip btn-secondary" onclick="selectQuickEmoji('🎮')">🎮</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="inputTargetPrice">Harga Target (Rp)</label>
+          <input type="text" inputmode="numeric" id="inputTargetPrice" class="field-input" required
+            placeholder="85.000" oninput="onCurrencyInput(this); refreshLiveEstimate();" />
+        </div>
+
+        <div class="grid-2 form-group">
+          <div>
+            <label class="form-label" for="inputPlanAmount">Nominal Nabung (Rp)</label>
+            <input type="text" inputmode="numeric" id="inputPlanAmount" class="field-input" required
+              placeholder="2.000" oninput="onCurrencyInput(this); refreshLiveEstimate();" />
+          </div>
+          <div>
+            <label class="form-label" for="inputFrequency">Frekuensi</label>
+            <select id="inputFrequency" class="field-input" onchange="refreshLiveEstimate()">
+              <option value="Perhari">Perhari</option>
+              <option value="Perminggu">Perminggu</option>
+              <option value="Perbulan">Perbulan</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="detail-box flex-between" style="font-size: 13px;">
+          <span style="color: var(--text-secondary);">Estimasi Tercapai:</span>
+          <strong id="liveEstimateLabel" style="color: var(--accent-primary);">-</strong>
+        </div>
+
+        <button type="submit" class="btn-primary" style="width: 100%; padding: 14px; font-size: 14px;">
+          Simpan Celengan
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       FULL-SCREEN DETAIL VIEW (BUKA SAAT KARTU CELENGAN DIKLIK)
+       ======================================================================== -->
+  <section id="detailScreen" class="detail-screen" aria-hidden="true">
+    <div class="detail-shell">
+      <header class="detail-topbar">
+        <button type="button" class="icon-nav-btn" aria-label="Kembali" onclick="closeDetailScreen()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+
+        <div class="flex-center gap-2">
+          <button type="button" class="icon-nav-btn" aria-label="Edit Target" onclick="triggerEditCurrentGoal()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
+            </svg>
+          </button>
+          <button type="button" class="icon-nav-btn" aria-label="Hapus Target" onclick="confirmDeleteCurrentGoal()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+              <line x1="10" y1="11" x2="10" y2="17"/>
+              <line x1="14" y1="11" x2="14" y2="17"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="detail-body">
+        <h2 id="detTitle" class="detail-heading">Nama Barang</h2>
+
+        <div class="detail-media-box">
+          <button type="button" class="card-quick-action" aria-label="Edit Cepat" onclick="triggerEditCurrentGoal()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="6" cy="12" r="2"/>
+              <circle cx="12" cy="12" r="2"/>
+              <circle cx="18" cy="12" r="2"/>
+            </svg>
+          </button>
+          <div id="detVisualBox" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center;"></div>
+        </div>
+
+        <!-- Kartu 1: Target Harga, Rencana Nabung, Ring Persentase, Tanggal Dibuat & Estimasi -->
+        <div class="detail-card">
+          <div class="card-info-row">
+            <div>
+              <div id="detTargetVal" class="card-price-target">Rp0</div>
+              <div id="detPlanText" class="card-price-plan">Rp0 Perhari</div>
+            </div>
+
+            <div class="ring-wrapper">
+              <svg class="ring-svg" viewBox="0 0 56 56">
+                <circle class="ring-bg" cx="28" cy="28" r="23"></circle>
+                <circle id="detRingFg" class="ring-fg" cx="28" cy="28" r="23"
+                  stroke-dasharray="144.51"
+                  stroke-dashoffset="144.51"></circle>
+              </svg>
+              <span id="detPercentVal" class="ring-label">0%</span>
+            </div>
+          </div>
+
+          <div class="card-divider"></div>
+
+          <div class="detail-meta-list">
+            <div class="detail-meta-row">
+              <span class="detail-meta-key">Tanggal Dibuat</span>
+              <span id="detCreatedVal" class="detail-meta-val">-</span>
+            </div>
+            <div class="detail-meta-row">
+              <span class="detail-meta-key">Estimasi</span>
+              <span id="detEstimateVal" class="detail-meta-val">-</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kartu 2: Pengingat (Jam, Hari & Toggle Switch) -->
+        <div id="detReminderCard" class="detail-card reminder-card">
+          <div class="reminder-left" onclick="openReminderModal()">
+            <div class="reminder-bell-circle">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+            </div>
+            <div>
+              <div id="detReminderTime" class="reminder-time-text">12:00</div>
+              <div id="detReminderDay" class="reminder-day-text">Minggu</div>
+            </div>
+          </div>
+
+          <button type="button" id="detReminderSwitch" class="ios-switch" role="switch" aria-checked="false" aria-label="Aktifkan Pengingat" onclick="toggleReminderSwitch()">
+            <span class="ios-switch-thumb"></span>
+          </button>
+        </div>
+
+        <!-- Kartu 3: Terkumpul vs Kekurangan & Daftar Riwayat Transaksi -->
+        <div class="detail-card">
+          <div class="split-stats-grid">
+            <div class="split-stat-col">
+              <div class="split-stat-label">Terkumpul</div>
+              <div id="detSavedVal" class="split-stat-val-green">Rp0</div>
+            </div>
+            <div class="split-v-divider"></div>
+            <div class="split-stat-col">
+              <div class="split-stat-label">Kekurangan</div>
+              <div id="detRemainingVal" class="split-stat-val-red">Rp0</div>
+            </div>
+          </div>
+
+          <div class="card-divider"></div>
+
+          <div id="txHistoryContainer" class="detail-tx-list"></div>
+        </div>
+      </div>
+
+      <!-- Tombol FAB Melayang Pojok Kanan Bawah (Catat Transaksi) -->
+      <div class="fab-dock">
+        <div class="fab-container">
+          <button type="button" class="detail-fab" aria-label="Catat Transaksi" onclick="openTxModal()">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="6" x2="16" y2="6"/>
+              <line x1="4" y1="11" x2="14" y2="11"/>
+              <line x1="4" y1="16" x2="10" y2="16"/>
+              <path d="M18.5 12.5a2.121 2.121 0 0 1 3 3L15 22l-4 1 1-4 6.5-6.5z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       MODAL B: CATAT TRANSAKSI TABUNGAN (+ NABUNG / - AMBIL)
+       ======================================================================== -->
+  <div id="txModal" class="modal-backdrop" onclick="handleBackdropClose(event, 'txModal')">
+    <div class="modal-sheet">
+      <div class="ios-grabber"></div>
+      <div class="flex-between" style="margin-bottom: 14px;">
+        <h2 style="font-size: 18px; font-weight: 700;">Catat Transaksi</h2>
+        <button type="button" class="btn-secondary" style="padding: 6px 11px; font-size: 13px;" onclick="closeModal('txModal')">✕</button>
+      </div>
+
+      <div class="tx-mode-tabs">
+        <button type="button" id="txModeDepositBtn" class="tx-mode-btn active-in" onclick="setTxMode('deposit')">+ Nabung</button>
+        <button type="button" id="txModeWithdrawBtn" class="tx-mode-btn" onclick="setTxMode('withdraw')">- Ambil</button>
+      </div>
+
+      <div class="grid-4" style="margin-bottom: 12px;">
+        <button type="button" id="txQuickPlanBtn" class="btn-secondary" style="padding: 8px 2px; font-size: 11px;" onclick="addPlanTxNominal()">+Rencana</button>
+        <button type="button" class="btn-secondary" style="padding: 8px 2px; font-size: 11px;" onclick="addQuickTxNominal(5000)">+5.000</button>
+        <button type="button" class="btn-secondary" style="padding: 8px 2px; font-size: 11px;" onclick="addQuickTxNominal(10000)">+10.000</button>
+        <button type="button" class="btn-secondary" style="padding: 8px 2px; font-size: 11px;" onclick="addQuickTxNominal(50000)">+50.000</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="txNominalInput">Nominal (Rp)</label>
+        <input type="text" inputmode="numeric" id="txNominalInput" class="field-input"
+          placeholder="Masukkan nominal..." oninput="onCurrencyInput(this)" />
+      </div>
+
+      <div class="form-group" style="margin-bottom: 16px;">
+        <label class="form-label" for="txNoteInput">Catatan (Opsional)</label>
+        <input type="text" id="txNoteInput" class="field-input"
+          placeholder="Misal: Nabung harian, sisa jajan..." />
+      </div>
+
+      <button type="button" id="txSubmitBtn" class="btn-primary" style="width: 100%; padding: 14px; font-size: 14px;" onclick="submitTransaction()">
+        Simpan Tabungan (+)
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL C: ATUR PENGINGAT (JAM & HARI)
+       ======================================================================== -->
+  <div id="reminderModal" class="modal-backdrop" onclick="handleBackdropClose(event, 'reminderModal')">
+    <div class="modal-sheet">
+      <div class="ios-grabber"></div>
+      <div class="flex-between" style="margin-bottom: 14px;">
+        <h2 style="font-size: 18px; font-weight: 700;">Atur Pengingat</h2>
+        <button type="button" class="btn-secondary" style="padding: 6px 11px; font-size: 13px;" onclick="closeModal('reminderModal')">✕</button>
+      </div>
+
+      <div class="grid-2 form-group" style="margin-bottom: 16px;">
+        <div>
+          <label class="form-label" for="remTimeInput">Jam Pengingat</label>
+          <input type="time" id="remTimeInput" class="field-input" value="12:00" />
+        </div>
+        <div>
+          <label class="form-label" for="remDayInput">Hari Pengingat</label>
+          <select id="remDayInput" class="field-input">
+            <option value="Setiap Hari">Setiap Hari</option>
+            <option value="Minggu">Minggu</option>
+            <option value="Senin">Senin</option>
+            <option value="Selasa">Selasa</option>
+            <option value="Rabu">Rabu</option>
+            <option value="Kamis">Kamis</option>
+            <option value="Jumat">Jumat</option>
+            <option value="Sabtu">Sabtu</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" style="width: 100%; padding: 14px; font-size: 14px;" onclick="saveReminderSettings()">
+        Simpan Pengingat
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL D: DIALOG KONFIRMASI KUSTOM (ANTI-WINDOW.CONFIRM)
+       ======================================================================== -->
+  <div id="confirmModal" class="modal-backdrop confirm-backdrop">
+    <div class="modal-sheet confirm-sheet">
+      <h3 id="confirmTitle" style="font-size: 17px; font-weight: 700;">Konfirmasi</h3>
+      <p id="confirmDesc" style="font-size: 13px; color: var(--text-secondary); margin: 8px 0 18px; line-height: 1.5;">
+        Apakah kamu yakin ingin menghapus data ini?
+      </p>
+      <div class="grid-2">
+        <button type="button" class="btn-secondary" style="padding: 11px; font-size: 13px;" onclick="closeConfirmDialog()">Batal</button>
+        <button type="button" id="confirmOkBtn" class="btn-primary" style="padding: 11px; font-size: 13px; background: #e11d48; color: #ffffff;">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. SAFE STORAGE WRAPPER (LOCALSTORAGE + MEMORY FALLBACK) & STATE
+       ========================================================================== */
+    const STORAGE_GOALS_KEY = 'celenganku_goals_v2';
+    const STORAGE_THEME_KEY = 'celenganku_theme_v2';
+    const memoryFallback = new Map();
+
+    const safeStorage = {
+      get(key) {
+        try {
+          if (window.localStorage) {
+            return window.localStorage.getItem(key);
+          }
+        } catch (err) {
+          // Fallback to memory storage in sandboxed iframes
+        }
+        return memoryFallback.has(key) ? memoryFallback.get(key) : null;
+      },
+      set(key, val) {
+        memoryFallback.set(key, val);
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(key, val);
+          }
+          return true;
+        } catch (err) {
+          // Still saved in memoryFallback even if localStorage quota/sandbox blocks write
+          return true;
+        }
+      },
+      remove(key) {
+        memoryFallback.delete(key);
+        try {
+          if (window.localStorage) {
+            window.localStorage.removeItem(key);
+          }
+        } catch (err) {
+          // Ignore storage error
+        }
+      }
+    };
+
+    const THEME_NAMES = {
+      'material-you': 'Material You',
+      'liquid-glass': 'Liquid Glass',
+      'neumorphism': 'Neumorphism',
+      'manga': 'Manga Comic'
+    };
+
+    const SORT_KEYS = ['name', 'target', 'progress'];
+    const SORT_LABELS = {
+      name: 'Nama Tabungan',
+      target: 'Target Harga',
+      progress: 'Persentase'
+    };
+
+    let goals = [];
+    let currentTab = 'active';
+    let sortBy = 'name';
+    let sortDir = 'asc';
+    let selectedGoalId = null;
+    let formUploadedImage = '';
+    let formSelectedEmoji = '🎯';
+    let pendingConfirmAction = null;
+    let currentTxMode = 'deposit';
+    let toastTimer = null;
+
+    /* ==========================================================================
+       2. INITIALIZATION
+       ========================================================================== */
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = safeStorage.get(STORAGE_THEME_KEY) || 'material-you';
+      applyTheme(savedTheme, false);
+
+      const raw = safeStorage.get(STORAGE_GOALS_KEY);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          goals = Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          goals = [];
+        }
+      } else {
+        goals = [];
+      }
+
+      document.addEventListener('click', (e) => {
+        const popover = document.getElementById('morePopover');
+        const btn = document.getElementById('moreMenuBtn');
+        if (popover && btn && popover.classList.contains('open') && !popover.contains(e.target) && !btn.contains(e.target)) {
+          closeMoreMenu();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeMoreMenu();
+          const confirmOpen = document.getElementById('confirmModal').classList.contains('open');
+          if (confirmOpen) {
+            closeConfirmDialog();
+            return;
+          }
+          for (const id of ['txModal', 'reminderModal', 'goalFormModal']) {
+            const el = document.getElementById(id);
+            if (el && el.classList.contains('open')) {
+              closeModal(id);
+              return;
+            }
+          }
+          if (document.getElementById('detailScreen').classList.contains('open')) {
+            closeDetailScreen();
+          }
+        }
+      });
+
+      syncSortControls();
+      renderGoalsList();
+      initPager();
+    });
+
+    function persistGoals() {
+      safeStorage.set(STORAGE_GOALS_KEY, JSON.stringify(goals));
+    }
+
+    /* ==========================================================================
+       3. TOAST & THREE-DOT MENU (THEMES, RESET)
+       ========================================================================== */
+    function showToast(message) {
+      const toast = document.getElementById('toastPill');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2400);
+    }
+
+    function toggleMoreMenu(event) {
+      event.stopPropagation();
+      document.getElementById('morePopover').classList.toggle('open');
+    }
+
+    function closeMoreMenu() {
+      document.getElementById('morePopover').classList.remove('open');
+    }
+
+    function applyTheme(themeKey, notify = true) {
+      if (!THEME_NAMES[themeKey]) themeKey = 'material-you';
+      document.documentElement.setAttribute('data-theme', themeKey);
+      safeStorage.set(STORAGE_THEME_KEY, themeKey);
+
+      document.querySelectorAll('[data-theme-item]').forEach(el => {
+        const isCurrent = el.getAttribute('data-theme-item') === themeKey;
+        el.classList.toggle('active', isCurrent);
+        const checkEl = el.querySelector('.theme-check');
+        if (checkEl) checkEl.textContent = isCurrent ? '✓' : '';
+      });
+
+      closeMoreMenu();
+      if (notify) {
+        showToast(`Tema: ${THEME_NAMES[themeKey]}`);
+      }
+    }
+
+    function confirmResetAllData() {
+      closeMoreMenu();
+      openConfirmDialog(
+        'Reset Semua Data?',
+        'Seluruh celengan dan riwayat transaksi akan dihapus sehingga kembali kosong.',
+        () => {
+          goals = [];
+          selectedGoalId = null;
+          persistGoals();
+          closeDetailScreen();
+          setActiveTab('active');
+          renderGoalsList();
+          showToast('Semua data telah direset');
+        }
+      );
+    }
+
+    /* ==========================================================================
+       4. FORMATTING & ESTIMATION CALCULATOR
+       ========================================================================== */
+    function formatRpCompact(amount) {
+      const clean = Math.max(0, Math.round(Number(amount) || 0));
+      return 'Rp' + clean.toLocaleString('id-ID');
+    }
+
+    function formatDateIndo(isoString) {
+      const d = isoString ? new Date(isoString) : new Date();
+      if (isNaN(d.getTime())) return '-';
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const day = String(d.getDate()).padStart(2, '0');
+      const mon = months[d.getMonth()];
+      const year = d.getFullYear();
+      return `${day} ${mon} ${year}`;
+    }
+
+    function parseFormattedNumber(str) {
+      if (!str) return 0;
+      const digits = String(str).replace(/\D/g, '');
+      return digits ? parseInt(digits, 10) : 0;
+    }
+
+    function onCurrencyInput(inputEl) {
+      const num = parseFormattedNumber(inputEl.value);
+      inputEl.value = num > 0 ? num.toLocaleString('id-ID') : '';
+    }
+
+    function normalizeFreqLabel(freq) {
+      if (freq === 'Harian' || freq === 'Perhari') return 'Perhari';
+      if (freq === 'Mingguan' || freq === 'Perminggu') return 'Perminggu';
+      if (freq === 'Bulanan' || freq === 'Perbulan') return 'Perbulan';
+      return 'Perhari';
+    }
+
+    function computeRemainingDaysNumeric(goal) {
+      const remaining = goal.targetAmount - goal.savedAmount;
+      if (remaining <= 0) return 0;
+      if (!goal.planAmount || goal.planAmount <= 0) return Number.MAX_SAFE_INTEGER;
+      const steps = Math.ceil(remaining / goal.planAmount);
+      const normFreq = normalizeFreqLabel(goal.frequency);
+      if (normFreq === 'Perminggu') return steps * 7;
+      if (normFreq === 'Perbulan') return steps * 30;
+      return steps;
+    }
+
+    function computeRemainingDaysLabel(targetAmount, savedAmount, planAmount, frequency) {
+      const remaining = targetAmount - savedAmount;
+      if (remaining <= 0) return 'Tercapai';
+      if (!planAmount || planAmount <= 0) return 'Belum diatur';
+
+      const days = computeRemainingDaysNumeric({ targetAmount, savedAmount, planAmount, frequency });
+      return `${days} Hari Lagi`;
+    }
+
+    /* ==========================================================================
+       5. TABS, FILTER CHIPS & CARD RENDERER
+       ========================================================================== */
+    const TAB_KEYS = ['active', 'completed'];
+
+    function setActiveTab(tab) {
+      const idx = tab === 'completed' ? 1 : 0;
+      currentTab = TAB_KEYS[idx];
+
+      const pager = document.getElementById('pager');
+      const tabsBar = document.getElementById('tabsBar');
+      pager.classList.remove('is-dragging');
+      tabsBar.classList.remove('is-dragging');
+      document.getElementById('pagerTrack').style.transform = `translate3d(${-idx * 50}%, 0, 0)`;
+      tabsBar.style.setProperty('--tab-progress', idx);
+
+      paintTabLabels(idx);
+      document.getElementById('pageActive').inert = idx !== 0;
+      document.getElementById('pageCompleted').inert = idx !== 1;
+    }
+
+    function paintTabLabels(idx) {
+      [['tabBtnActive', 0], ['tabBtnCompleted', 1]].forEach(([id, i]) => {
+        const btn = document.getElementById(id);
+        btn.classList.toggle('active', i === idx);
+        btn.setAttribute('aria-selected', i === idx ? 'true' : 'false');
+      });
+    }
+
+    function syncSortControls() {
+      document.querySelectorAll('.sort-by-label').forEach(el => {
+        el.textContent = SORT_LABELS[sortBy];
+      });
+      document.querySelectorAll('.sort-dir-label').forEach(el => {
+        el.textContent = sortDir === 'asc' ? 'Meningkat' : 'Menurun';
+      });
+      document.querySelectorAll('.sort-dir-icon').forEach(el => {
+        el.innerHTML = sortDir === 'asc'
+          ? '<polyline points="17 11 12 6 7 11"/><polyline points="17 18 12 13 7 18"/>'
+          : '<polyline points="7 13 12 18 17 13"/><polyline points="7 6 12 11 17 6"/>';
+      });
+    }
+
+    function cycleSortBy() {
+      const nextIdx = (SORT_KEYS.indexOf(sortBy) + 1) % SORT_KEYS.length;
+      sortBy = SORT_KEYS[nextIdx];
+      syncSortControls();
+      renderGoalsList();
+    }
+
+    function toggleSortDir() {
+      sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+      syncSortControls();
+      renderGoalsList();
+    }
+
+    function renderGoalCard(goal, idx) {
+      const RADIUS = 23;
+      const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+      const pct = Math.min(100, Math.round((goal.savedAmount / goal.targetAmount) * 100));
+      const dashOffset = CIRCUMFERENCE - (pct / 100) * CIRCUMFERENCE;
+      const freqText = normalizeFreqLabel(goal.frequency);
+      const daysLabel = computeRemainingDaysLabel(goal.targetAmount, goal.savedAmount, goal.planAmount, freqText);
+      const delay = Math.min(idx * 40, 200);
+
+      const mediaHtml = goal.imageData
+        ? `<img src="${goal.imageData}" alt="${escapeHtml(goal.name)}" class="card-media-img" draggable="false" />`
+        : `<span class="card-media-emoji">${goal.emoji || '🎯'}</span>`;
+
+      return `
+          <article class="goal-card" style="animation-delay: ${delay}ms;" onclick="openDetailScreen('${goal.id}')">
+            <h2 class="card-title">${escapeHtml(goal.name)}</h2>
+
+            <div class="card-media-box">
+              <button type="button" class="card-quick-action" aria-label="Edit Celengan"
+                onclick="event.stopPropagation(); openGoalFormModalById('${goal.id}');">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <circle cx="6" cy="12" r="2"/>
+                  <circle cx="12" cy="12" r="2"/>
+                  <circle cx="18" cy="12" r="2"/>
+                </svg>
+              </button>
+              ${mediaHtml}
+            </div>
+
+            <div class="card-info-row">
+              <div>
+                <div class="card-price-target">${formatRpCompact(goal.targetAmount)}</div>
+                <div class="card-price-plan">${formatRpCompact(goal.planAmount)} ${freqText}</div>
+              </div>
+
+              <div class="ring-wrapper">
+                <svg class="ring-svg" viewBox="0 0 56 56">
+                  <circle class="ring-bg" cx="28" cy="28" r="${RADIUS}"></circle>
+                  <circle class="ring-fg" cx="28" cy="28" r="${RADIUS}"
+                    stroke-dasharray="${CIRCUMFERENCE.toFixed(2)}"
+                    stroke-dashoffset="${dashOffset.toFixed(2)}"></circle>
+                </svg>
+                <span class="ring-label">${pct}%</span>
+              </div>
+            </div>
+
+            <div class="card-divider"></div>
+            <div class="card-footer-est">${daysLabel}</div>
+          </article>
+        `;
+    }
+
+    function renderTabList(tab) {
+      const isCompleted = tab === 'completed';
+      const listEl = document.getElementById(isCompleted ? 'goalsListCompleted' : 'goalsListActive');
+      const emptyEl = document.getElementById(isCompleted ? 'emptyCompleted' : 'emptyActive');
+
+      const filtered = goals.filter(g => {
+        const done = g.savedAmount >= g.targetAmount;
+        return isCompleted ? done : !done;
+      });
+
+      filtered.sort((a, b) => {
+        let cmp = 0;
+        if (sortBy === 'name') {
+          cmp = a.name.localeCompare(b.name, 'id', { sensitivity: 'base' });
+        } else if (sortBy === 'target') {
+          cmp = a.targetAmount - b.targetAmount;
+        } else if (sortBy === 'progress') {
+          const pctA = a.targetAmount > 0 ? a.savedAmount / a.targetAmount : 0;
+          const pctB = b.targetAmount > 0 ? b.savedAmount / b.targetAmount : 0;
+          cmp = pctA - pctB;
+        }
+        return sortDir === 'asc' ? cmp : -cmp;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      listEl.innerHTML = filtered.map(renderGoalCard).join('');
+    }
+
+    function renderGoalsList() {
+      TAB_KEYS.forEach(renderTabList);
+    }
+
+    /* ==========================================================================
+       5b. SWIPE PAGER (GESER KIRI/KANAN ANTAR TAB, MENGIKUTI JARI)
+       ========================================================================== */
+    const pagerState = {
+      pointerId: null,
+      startX: 0,
+      startY: 0,
+      originX: 0,
+      lastX: 0,
+      lastT: 0,
+      velocity: 0,
+      locked: null,
+      startIdx: 0,
+      progress: 0,
+      width: 1,
+      suppressClick: false
+    };
+
+    function initPager() {
+      const pager = document.getElementById('pager');
+      const track = document.getElementById('pagerTrack');
+      const tabsBar = document.getElementById('tabsBar');
+      const st = pagerState;
+
+      pager.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (st.pointerId !== null) return;
+        st.pointerId = e.pointerId;
+        st.startX = st.originX = st.lastX = e.clientX;
+        st.startY = e.clientY;
+        st.lastT = performance.now();
+        st.velocity = 0;
+        st.locked = null;
+        st.startIdx = currentTab === 'completed' ? 1 : 0;
+        st.progress = st.startIdx;
+        st.width = pager.clientWidth || 1;
+      });
+
+      pager.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== st.pointerId) return;
+
+        if (!st.locked) {
+          const dx0 = e.clientX - st.startX;
+          const dy0 = e.clientY - st.startY;
+          if (Math.abs(dx0) < 8 && Math.abs(dy0) < 8) return;
+          if (Math.abs(dx0) > Math.abs(dy0)) {
+            st.locked = 'x';
+            st.originX = e.clientX;
+            st.suppressClick = true;
+            pager.classList.add('is-dragging');
+            tabsBar.classList.add('is-dragging');
+            closeMoreMenu();
+            try { pager.setPointerCapture(e.pointerId); } catch (err) { /* abaikan */ }
+          } else {
+            st.locked = 'y';
+            return;
+          }
+        }
+        if (st.locked !== 'x') return;
+
+        const now = performance.now();
+        const dt = now - st.lastT;
+        if (dt > 0) {
+          const v = (e.clientX - st.lastX) / dt;
+          st.velocity = 0.6 * v + 0.4 * st.velocity;
+        }
+        st.lastX = e.clientX;
+        st.lastT = now;
+
+        // progress: 0 = Berlangsung, 1 = Tercapai. Di ujung dibuat "berat" (rubber band).
+        let p = st.startIdx - (e.clientX - st.originX) / st.width;
+        if (p < 0) p = p * 0.3;
+        if (p > 1) p = 1 + (p - 1) * 0.3;
+        st.progress = p;
+
+        track.style.transform = `translate3d(${(-p * 50).toFixed(3)}%, 0, 0)`;
+        const clamped = Math.min(1, Math.max(0, p));
+        tabsBar.style.setProperty('--tab-progress', clamped.toFixed(3));
+        paintTabLabels(clamped > 0.5 ? 1 : 0);
+      });
+
+      const finish = (e, cancelled) => {
+        if (e.pointerId !== st.pointerId) return;
+        const wasDragging = st.locked === 'x';
+        st.pointerId = null;
+        st.locked = null;
+        if (!wasDragging) return;
+
+        try { pager.releasePointerCapture(e.pointerId); } catch (err) { /* abaikan */ }
+        setTimeout(() => { st.suppressClick = false; }, 0);
+
+        let dir = 0;
+        if (!cancelled) {
+          const stale = performance.now() - st.lastT > 80;
+          const v = stale ? 0 : st.velocity;
+          const moved = st.progress - st.startIdx;
+          if (Math.abs(v) > 0.4) dir = v < 0 ? 1 : -1;
+          else if (moved > 0.25) dir = 1;
+          else if (moved < -0.25) dir = -1;
+        }
+        const target = Math.min(1, Math.max(0, st.startIdx + dir));
+        setActiveTab(TAB_KEYS[target]);
+      };
+
+      pager.addEventListener('pointerup', (e) => finish(e, false));
+      pager.addEventListener('pointercancel', (e) => finish(e, true));
+
+      // Setelah geser, jangan anggap sebagai klik pada kartu
+      pager.addEventListener('click', (e) => {
+        if (st.suppressClick) {
+          e.stopPropagation();
+          e.preventDefault();
+        }
+      }, true);
+
+      pager.addEventListener('dragstart', (e) => e.preventDefault());
+
+      setActiveTab(currentTab);
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = String(str ?? '');
+      return div.innerHTML;
+    }
+
+    /* ==========================================================================
+       6. ADD & EDIT GOAL MODAL WITH AUTOMATIC IMAGE COMPRESSION
+       ========================================================================== */
+    function openGoalFormModalById(goalId) {
+      const goal = goals.find(g => g.id === goalId);
+      if (goal) openGoalFormModal(goal);
+    }
+
+    function openGoalFormModal(goalToEdit = null) {
+      document.getElementById('goalForm').reset();
+
+      if (goalToEdit) {
+        document.getElementById('formModalTitle').textContent = 'Edit Celengan';
+        document.getElementById('editGoalId').value = goalToEdit.id;
+        document.getElementById('inputGoalName').value = goalToEdit.name;
+        document.getElementById('inputTargetPrice').value = goalToEdit.targetAmount.toLocaleString('id-ID');
+        document.getElementById('inputPlanAmount').value = goalToEdit.planAmount.toLocaleString('id-ID');
+        document.getElementById('inputFrequency').value = normalizeFreqLabel(goalToEdit.frequency);
+        formUploadedImage = goalToEdit.imageData || '';
+        formSelectedEmoji = goalToEdit.emoji || '🎯';
+      } else {
+        document.getElementById('formModalTitle').textContent = 'Tambah Celengan';
+        document.getElementById('editGoalId').value = '';
+        formUploadedImage = '';
+        formSelectedEmoji = '🎯';
+      }
+
+      updateFormVisualPreview();
+      refreshLiveEstimate();
+      document.getElementById('goalFormModal').classList.add('open');
+    }
+
+    function updateFormVisualPreview() {
+      const preview = document.getElementById('formVisualPreview');
+      const clearBtn = document.getElementById('clearPhotoBtn');
+      if (formUploadedImage) {
+        preview.innerHTML = `<img src="${formUploadedImage}" alt="Preview" style="width:100%; height:100%; object-fit:cover;" />`;
+        clearBtn.classList.remove('hidden');
+      } else {
+        preview.innerHTML = formSelectedEmoji;
+        clearBtn.classList.add('hidden');
+      }
+    }
+
+    function selectQuickEmoji(emoji) {
+      formUploadedImage = '';
+      formSelectedEmoji = emoji;
+      document.getElementById('goalPhotoInput').value = '';
+      updateFormVisualPreview();
+    }
+
+    function clearUploadedPhoto() {
+      formUploadedImage = '';
+      document.getElementById('goalPhotoInput').value = '';
+      updateFormVisualPreview();
+    }
+
+    function handlePhotoSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          const MAX_DIM = 720;
+          let w = img.width;
+          let h = img.height;
+
+          if (w > h && w > MAX_DIM) {
+            h = Math.round((h * MAX_DIM) / w);
+            w = MAX_DIM;
+          } else if (h > MAX_DIM) {
+            w = Math.round((w * MAX_DIM) / h);
+            h = MAX_DIM;
+          }
+
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+
+          formUploadedImage = canvas.toDataURL('image/jpeg', 0.78);
+          updateFormVisualPreview();
+          showToast('Foto dikompres otomatis untuk hemat memori');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function refreshLiveEstimate() {
+      const target = parseFormattedNumber(document.getElementById('inputTargetPrice').value);
+      const plan = parseFormattedNumber(document.getElementById('inputPlanAmount').value);
+      const freq = document.getElementById('inputFrequency').value;
+      const editId = document.getElementById('editGoalId').value;
+
+      let saved = 0;
+      if (editId) {
+        const existing = goals.find(g => g.id === editId);
+        if (existing) saved = existing.savedAmount;
+      }
+
+      const label = document.getElementById('liveEstimateLabel');
+      if (target > 0 && plan > 0) {
+        label.textContent = computeRemainingDaysLabel(target, saved, plan, freq);
+      } else {
+        label.textContent = '-';
+      }
+    }
+
+    function submitGoalForm(event) {
+      event.preventDefault();
+
+      const editId = document.getElementById('editGoalId').value;
+      const name = document.getElementById('inputGoalName').value.trim();
+      const targetAmount = parseFormattedNumber(document.getElementById('inputTargetPrice').value);
+      const planAmount = parseFormattedNumber(document.getElementById('inputPlanAmount').value);
+      const frequency = document.getElementById('inputFrequency').value;
+
+      if (!name || targetAmount < 100 || planAmount < 100) {
+        showToast('Isi nama barang & nominal minimal Rp100');
+        return;
+      }
+
+      if (editId) {
+        const idx = goals.findIndex(g => g.id === editId);
+        if (idx !== -1) {
+          goals[idx] = {
+            ...goals[idx],
+            name,
+            targetAmount,
+            planAmount,
+            frequency,
+            imageData: formUploadedImage,
+            emoji: formSelectedEmoji
+          };
+          persistGoals();
+          closeModal('goalFormModal');
+          renderGoalsList();
+          if (selectedGoalId === editId) populateDetailScreen(goals[idx]);
+          showToast('Perubahan celengan disimpan');
+        }
+      } else {
+        const newGoal = {
+          id: 'goal-' + Date.now(),
+          name,
+          targetAmount,
+          savedAmount: 0,
+          planAmount,
+          frequency,
+          imageData: formUploadedImage,
+          emoji: formSelectedEmoji,
+          reminder: { enabled: false, time: '12:00', day: 'Minggu' },
+          createdAt: new Date().toISOString(),
+          transactions: []
+        };
+        goals.unshift(newGoal);
+        persistGoals();
+        closeModal('goalFormModal');
+        renderGoalsList();
+        setActiveTab('active');
+        showToast('Celengan baru berhasil dibuat');
+      }
+    }
+
+    /* ==========================================================================
+       7. FULL-SCREEN DETAIL VIEW, REMINDER & TRANSACTIONS
+       ========================================================================== */
+    function openDetailScreen(goalId) {
+      const goal = goals.find(g => g.id === goalId);
+      if (!goal) return;
+
+      selectedGoalId = goalId;
+      populateDetailScreen(goal);
+      const screen = document.getElementById('detailScreen');
+      screen.scrollTop = 0;
+      screen.classList.add('open');
+      screen.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeDetailScreen() {
+      const screen = document.getElementById('detailScreen');
+      screen.classList.remove('open');
+      screen.setAttribute('aria-hidden', 'true');
+      selectedGoalId = null;
+    }
+
+    function populateDetailScreen(goal) {
+      const pct = Math.min(100, Math.round((goal.savedAmount / goal.targetAmount) * 100));
+      const remaining = Math.max(0, goal.targetAmount - goal.savedAmount);
+      const freqText = normalizeFreqLabel(goal.frequency);
+      const RADIUS = 23;
+      const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+      const dashOffset = CIRCUMFERENCE - (pct / 100) * CIRCUMFERENCE;
+
+      document.getElementById('detTitle').textContent = goal.name;
+
+      const visualBox = document.getElementById('detVisualBox');
+      if (goal.imageData) {
+        visualBox.innerHTML = `<img src="${goal.imageData}" alt="${escapeHtml(goal.name)}" class="card-media-img" />`;
+      } else {
+        visualBox.innerHTML = `<span class="card-media-emoji">${goal.emoji || '🎯'}</span>`;
+      }
+
+      document.getElementById('detTargetVal').textContent = formatRpCompact(goal.targetAmount);
+      document.getElementById('detPlanText').textContent = `${formatRpCompact(goal.planAmount)} ${freqText}`;
+
+      const ringFg = document.getElementById('detRingFg');
+      ringFg.style.strokeDasharray = CIRCUMFERENCE.toFixed(2);
+      ringFg.style.strokeDashoffset = dashOffset.toFixed(2);
+      document.getElementById('detPercentVal').textContent = `${pct}%`;
+
+      document.getElementById('detCreatedVal').textContent = formatDateIndo(goal.createdAt);
+      document.getElementById('detEstimateVal').textContent =
+        computeRemainingDaysLabel(goal.targetAmount, goal.savedAmount, goal.planAmount, freqText);
+
+      const rem = goal.reminder || { enabled: false, time: '12:00', day: 'Minggu' };
+      const remCard = document.getElementById('detReminderCard');
+      const remSwitch = document.getElementById('detReminderSwitch');
+      remCard.classList.toggle('active', !!rem.enabled);
+      remSwitch.classList.toggle('on', !!rem.enabled);
+      remSwitch.setAttribute('aria-checked', rem.enabled ? 'true' : 'false');
+      document.getElementById('detReminderTime').textContent = rem.time || '12:00';
+      document.getElementById('detReminderDay').textContent = rem.day || 'Minggu';
+
+      document.getElementById('detSavedVal').textContent = formatRpCompact(goal.savedAmount);
+      document.getElementById('detRemainingVal').textContent = formatRpCompact(remaining);
+
+      const txList = Array.isArray(goal.transactions) ? goal.transactions : [];
+      const txContainer = document.getElementById('txHistoryContainer');
+
+      if (txList.length === 0) {
+        txContainer.innerHTML = `
+          <div style="text-align: center; padding: 18px 8px 6px; font-size: 13px; color: var(--text-secondary);">
+            Belum ada riwayat transaksi. Ketuk tombol catatan di kanan bawah untuk mulai menabung.
+          </div>
+        `;
+      } else {
+        txContainer.innerHTML = txList.map(tx => {
+          const isDeposit = tx.type === 'deposit';
+          const dt = new Date(tx.date);
+          const dateStr = formatDateIndo(tx.date);
+          const hh = isNaN(dt.getTime()) ? '00' : String(dt.getHours()).padStart(2, '0');
+          const mm = isNaN(dt.getTime()) ? '00' : String(dt.getMinutes()).padStart(2, '0');
+          const formattedNominal = Math.round(Number(tx.amount) || 0).toLocaleString('id-ID');
+          const hasCustomNote = tx.note && tx.note !== 'Nabung' && tx.note !== 'Ambil';
+
+          return `
+            <div class="detail-tx-row" onclick="confirmDeleteTransaction('${tx.id}')" title="Ketuk untuk hapus transaksi">
+              <div style="min-width: 0; flex: 1;">
+                <div class="detail-tx-date">${dateStr} • ${hh}:${mm}</div>
+                ${hasCustomNote ? `<div class="detail-tx-note truncate">${escapeHtml(tx.note)}</div>` : ''}
+              </div>
+              <div class="${isDeposit ? 'detail-tx-amount-in' : 'detail-tx-amount-out'}">
+                ${isDeposit ? '+ Rp' : '- Rp'}${formattedNominal}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function toggleReminderSwitch() {
+      const goal = goals.find(g => g.id === selectedGoalId);
+      if (!goal) return;
+      if (!goal.reminder) goal.reminder = { enabled: false, time: '12:00', day: 'Minggu' };
+
+      goal.reminder.enabled = !goal.reminder.enabled;
+      persistGoals();
+      populateDetailScreen(goal);
+      showToast(goal.reminder.enabled
+        ? `Pengingat aktif (${goal.reminder.day}, ${goal.reminder.time})`
+        : 'Pengingat dimatikan');
+    }
+
+    function openReminderModal() {
+      const goal = goals.find(g => g.id === selectedGoalId);
+      if (!goal) return;
+      const rem = goal.reminder || { enabled: false, time: '12:00', day: 'Minggu' };
+      document.getElementById('remTimeInput').value = rem.time || '12:00';
+      document.getElementById('remDayInput').value = rem.day || 'Minggu';
+      document.getElementById('reminderModal').classList.add('open');
+    }
+
+    function saveReminderSettings() {
+      const goal = goals.find(g => g.id === selectedGoalId);
+      if (!goal) return;
+      const timeVal = document.getElementById('remTimeInput').value || '12:00';
+      const dayVal = document.getElementById('remDayInput').value || 'Minggu';
+
+      goal.reminder = {
+        enabled: true,
+        time: timeVal,
+        day: dayVal
+      };
+      persistGoals();
+      populateDetailScreen(goal);
+      closeModal('reminderModal');
+      showToast(`Pengingat tersimpan: ${dayVal}, ${timeVal}`);
+    }
+
+    function openTxModal() {
+      const goal = goals.find(g => g.id === selectedGoalId);
+      if (!goal) return;
+
+      setTxMode('deposit');
+      document.getElementById('txQuickPlanBtn').textContent = `+${Math.round(goal.planAmount).toLocaleString('id-ID')}`;
+      document.getElementById('txNominalInput').value = goal.planAmount > 0 ? goal.planAmount.toLocaleString('id-ID') : '';
+      document.getElementById('txNoteInput').value = '';
+      document.getElementById('txModal').classList.add('open');
+    }
+
+    function setTxMode(mode) {
+      currentTxMode = mode;
+      const depBtn = document.getElementById('txModeDepositBtn');
+      const witBtn = document.getElementById('txModeWithdrawBtn');
+      const subBtn = document.getElementById('txSubmitBtn');
+
+      depBtn.classList.toggle('active-in', mode === 'deposit');
+      witBtn.classList.toggle('active-out', mode === 'withdraw');
+      subBtn.textContent = mode === 'deposit' ? 'Simpan Tabungan (+)' : 'Ambil Tabungan (-)';
+    }
+
+    function addPlanTxNominal() {
+      const goal = goals.find(g => g.id === selectedGoalId);
+      if (!goal || !goal.planAmount) return;
+      addQuickTxNominal(goal.planAmount);
+    }
+
+    function addQuickTxNominal(addVal) {
+      const input = document.getElementById('txNominalInput');
+      const current = parseFormattedNumber(input.value);
+      input.value = (current + addVal).toLocaleString('id-ID');
+    }
+
+    function submitTransaction() {
+      const goal = goals.find(g => g.id === selectedGoalId);
+      if (!goal) return;
+
+      const amount = parseFormattedNumber(document.getElementById('txNominalInput').value);
+      const note = document.getElementById('txNoteInput').value.trim();
+
+      if (amount <= 0) {
+        showToast('Masukkan nominal terlebih dahulu');
+        return;
+      }
+
+      if (currentTxMode === 'withdraw' && amount > goal.savedAmount) {
+        showToast('Saldo tabungan tidak mencukupi');
+        return;
+      }
+
+      const wasDone = goal.savedAmount >= goal.targetAmount;
+
+      if (currentTxMode === 'deposit') {
+        goal.savedAmount += amount;
+      } else {
+        goal.savedAmount = Math.max(0, goal.savedAmount - amount);
+      }
+
+      if (!Array.isArray(goal.transactions)) goal.transactions = [];
+      goal.transactions.unshift({
+        id: 'tx-' + Date.now(),
+        type: currentTxMode,
+        amount,
+        note: note || (currentTxMode === 'deposit' ? 'Nabung' : 'Ambil'),
+        date: new Date().toISOString()
+      });
+
+      persistGoals();
+      closeModal('txModal');
+      populateDetailScreen(goal);
+      renderGoalsList();
+
+      const isNowDone = goal.savedAmount >= goal.targetAmount;
+      if (!wasDone && isNowDone) {
+        launchNativeConfetti();
+        setActiveTab('completed');
+        showToast(`Selamat! "${goal.name}" mencapai 100%!`);
+      } else {
+        showToast(
+          currentTxMode === 'deposit'
+            ? `Berhasil nabung ${formatRpCompact(amount)}`
+            : `Berhasil ambil ${formatRpCompact(amount)}`
+        );
+      }
+    }
+
+    function triggerEditCurrentGoal() {
+      const goal = goals.find(g => g.id === selectedGoalId);
+      if (goal) openGoalFormModal(goal);
+    }
+
+    function confirmDeleteCurrentGoal() {
+      const goal = goals.find(g => g.id === selectedGoalId);
+      if (!goal) return;
+
+      openConfirmDialog(
+        'Hapus Celengan?',
+        `Celengan "${goal.name}" beserta seluruh riwayat transaksinya akan dihapus.`,
+        () => {
+          goals = goals.filter(g => g.id !== goal.id);
+          persistGoals();
+          closeDetailScreen();
+          renderGoalsList();
+          showToast('Celengan dihapus');
+        }
+      );
+    }
+
+    function confirmDeleteTransaction(txId) {
+      const goal = goals.find(g => g.id === selectedGoalId);
+      if (!goal || !Array.isArray(goal.transactions)) return;
+      const tx = goal.transactions.find(t => t.id === txId);
+      if (!tx) return;
+
+      openConfirmDialog(
+        'Hapus Transaksi?',
+        `Transaksi ${tx.type === 'deposit' ? '+' : '-'}${formatRpCompact(tx.amount)} akan dihapus dan saldo disesuaikan.`,
+        () => {
+          if (tx.type === 'deposit') {
+            goal.savedAmount = Math.max(0, goal.savedAmount - tx.amount);
+          } else {
+            goal.savedAmount += tx.amount;
+          }
+          goal.transactions = goal.transactions.filter(t => t.id !== txId);
+          persistGoals();
+          populateDetailScreen(goal);
+          renderGoalsList();
+          showToast('Transaksi dihapus');
+        }
+      );
+    }
+
+    /* ==========================================================================
+       8. MODAL, CUSTOM CONFIRM DIALOG & NATIVE CANVAS CONFETTI
+       ========================================================================== */
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    }
+
+    function handleBackdropClose(event, id) {
+      if (event.target && event.target.id === id) {
+        closeModal(id);
+      }
+    }
+
+    function openConfirmDialog(title, desc, onConfirm) {
+      pendingConfirmAction = onConfirm;
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmDesc').textContent = desc;
+
+      const okBtn = document.getElementById('confirmOkBtn');
+      okBtn.onclick = () => {
+        const fn = pendingConfirmAction;
+        closeConfirmDialog();
+        if (typeof fn === 'function') fn();
+      };
+
+      document.getElementById('confirmModal').classList.add('open');
+    }
+
+    function closeConfirmDialog() {
+      pendingConfirmAction = null;
+      document.getElementById('confirmModal').classList.remove('open');
+    }
+
+    function launchNativeConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const colors = ['#b4c2f0', '#4ade80', '#facc15', '#38bdf8', '#fb7185', '#c084fc'];
+      const pieces = Array.from({ length: 95 }, () => ({
+        x: Math.random() * width,
+        y: -20 - Math.random() * height * 0.4,
+        w: 6 + Math.random() * 6,
+        h: 4 + Math.random() * 5,
+        vx: -2.2 + Math.random() * 4.4,
+        vy: 2.8 + Math.random() * 4.2,
+        rot: Math.random() * Math.PI * 2,
+        vRot: -0.14 + Math.random() * 0.28,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        alpha: 1
+      }));
+
+      let frameId = null;
+      const start = performance.now();
+      const duration = 2600;
+
+      function tick(now) {
+        const elapsed = now - start;
+        ctx.clearRect(0, 0, width, height);
+
+        const fadeStart = duration * 0.65;
+        const globalAlpha = elapsed > fadeStart
+          ? Math.max(0, 1 - (elapsed - fadeStart) / (duration - fadeStart))
+          : 1;
+
+        for (const p of pieces) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.045;
+          p.rot += p.vRot;
+
+          ctx.save();
+          ctx.globalAlpha = globalAlpha;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+
+        if (elapsed < duration) {
+          frameId = requestAnimationFrame(tick);
+        } else {
+          ctx.clearRect(0, 0, width, height);
+          if (frameId) cancelAnimationFrame(frameId);
+        }
+      }
+
+      frameId = requestAnimationFrame(tick);
+    }
+  </script>
+</body>
+</html>
